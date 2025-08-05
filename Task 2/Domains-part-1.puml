@@ -1,0 +1,82 @@
+@startuml
+!define C4P https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master
+!includeurl C4P/C4_Container.puml
+
+'  Медицинский домен 
+System_Boundary(med, "Медицинский домен") {
+    Person(med_staff, "Сотрудник медучреждения", "Работает с медицинской ИС")
+    Person(med_client, "Клиент медучреждения", "Получает медицинские услуги и информацию")
+    Person(med_analyst, "Пользователь медицинской витрины", "Аналитик, менеджер, BI-пользователь")
+
+    Container(med_is, "Медицинские ИС", "Core System", "Ввод, хранение и просмотр медицинских данных")
+    Container(bus_med, "Интеграционная шина", "Message Bus/API", "Передача медицинских данных, аудит событий")
+    Container(etl_med, "ETL/ELT пайплайны", "ETL/ELT", "Извлечение, очистка, загрузка")
+    Container(data_lake_med, "Data Lake", "Object Storage", "Сырые, полуобработанные и неструктурированные данные")
+    Container(dwh_med, "Data Warehouse", "DWH", "Очищенные и агрегированные данные")
+    Container(mesh_api_med, "Data Mesh API", "API", "Контрактный доступ к данным")
+    Container(med_showcase, "Медицинская витрина", "Web UI", "Аналитика и отчёты")
+
+    Rel_Down(med_staff, med_is, "Работа с данными")
+    Rel_Down(med_client, med_is, "Получение/предоставление данных")
+    Rel_Down(med_is, bus_med, "Передача сырых данных, аудит (шифрование, токенизация)")
+    Rel_Down(bus_med, etl_med, "Транспорт, аудит (обфускация, контроль доступа)")
+    Rel_Down(etl_med, data_lake_med, "Запись сырых/неструктурированных данных (обезличивание, шифрование)")
+    Rel_Down(etl_med, dwh_med, "Очистка, загрузка агрегированных данных (обезличивание, шифрование)")
+    Rel_Down(dwh_med, mesh_api_med, "API-доступ к очищенным данным (RBAC, аудит)")
+    Rel_Down(data_lake_med, mesh_api_med, "Ограниченный API-доступ к сырым данным (RBAC, аудит)")
+    Rel_Down(med_analyst, med_showcase, "Работа с аналитикой")
+    Rel_Down(med_showcase, mesh_api_med, "Получение аналитики (RBAC, аудит)")
+}
+
+'  Фармацевтический домен 
+System_Boundary(pharma, "Фармацевтический домен") {
+    Person(pharma_staff, "Сотрудник фармкомпании", "Работает с фармацевтической ИС")
+    Person(pharma_client, "Клиент фармкомпании", "Покупает фармпродукцию")
+    Person(pharma_analyst, "Пользователь фармвитрины", "Аналитик, менеджер, BI-пользователь")
+
+    Container(pharma_is, "ИС фармкомпаний", "Core System", "Производство, логистика, продажи")
+    Container(med_is_pharma, "ИС медицинского домена", "Core System", "Данные пациентов, исследований, назначений")
+    Container(bus_pharma, "Интеграционная шина", "Message Bus/API", "Передача фармацевтических данных, аудит событий")
+    Container(etl_pharma, "ETL/ELT пайплайны", "ETL/ELT", "Очистка, загрузка")
+    Container(dwh_pharma, "Data Warehouse", "DWH", "Агрегированные, очищенные данные")
+    Container(mesh_api_pharma, "Data Mesh API", "API", "Контрактный доступ к данным")
+    Container(pharma_showcase, "Фарм-витрина", "Web UI", "Аналитика и отчёты")
+
+    Rel_Down(pharma_staff, pharma_is, "Работа с фармданными")
+    Rel_Down(pharma_client, pharma_is, "Получение/предоставление данных, заказ")
+    Rel_Down(med_is_pharma, bus_pharma, "Передача медданных для фарм.аналитики (обезличивание)")
+    Rel_Down(pharma_is, bus_pharma, "Передача фармданных (шифрование, токенизация)")
+    Rel_Down(bus_pharma, etl_pharma, "Транспорт, аудит (обфускация, контроль доступа)")
+    Rel_Down(etl_pharma, dwh_pharma, "Очистка, загрузка (обезличивание, шифрование)")
+    Rel_Down(dwh_pharma, mesh_api_pharma, "API-доступ (RBAC, аудит)")
+    Rel_Down(pharma_analyst, pharma_showcase, "Работа с аналитикой")
+    Rel_Down(pharma_showcase, mesh_api_pharma, "Получение аналитики (RBAC, аудит)")
+}
+
+'  Производственный домен 
+System_Boundary(prod, "Производственный домен") {
+    Person(prod_staff, "Сотрудник производства", "Работает с производственной ИС")
+    Person(prod_client, "Клиент производства", "Получает продукцию/сервис")
+    Person(prod_analyst, "Пользователь витрины производства", "Аналитик, BI-пользователь")
+
+    Container(prod_is, "Производственные ИС", "Core System", "Данные по производству, контроль, учёт")
+    Container(bus_prod, "Интеграционная шина", "Message Bus/API", "Передача производственных данных, аудит событий")
+    Container(etl_prod, "ETL/ELT пайплайны", "ETL/ELT", "Очистка, загрузка")
+    Container(data_lake_prod, "Data Lake", "Object Storage", "Хранение неструктурированных данных: чертежи, документы, файлы")
+    Container(dwh_prod, "Data Warehouse", "DWH", "Агрегированные и очищенные данные")
+    Container(mesh_api_prod, "Data Mesh API", "API", "Контрактный доступ к данным")
+    Container(prod_showcase, "Витрина производства", "Web UI", "Аналитика и отчёты")
+
+    Rel_Down(prod_staff, prod_is, "Работа с производственными данными")
+    Rel_Down(prod_client, prod_is, "Получение/предоставление данных, сервис")
+    Rel_Down(prod_is, bus_prod, "Передача данных (шифрование, токенизация)")
+    Rel_Down(bus_prod, etl_prod, "Транспорт, аудит (обфускация, контроль доступа)")
+    Rel_Down(etl_prod, data_lake_prod, "Запись неструктурированных данных (шифрование)")
+    Rel_Down(etl_prod, dwh_prod, "Очистка, загрузка (обезличивание, шифрование)")
+    Rel_Down(dwh_prod, mesh_api_prod, "API-доступ (RBAC, аудит)")
+    Rel_Down(data_lake_prod, mesh_api_prod, "Ограниченный доступ к чертежам/документам (RBAC, аудит)")
+    Rel_Down(prod_analyst, prod_showcase, "Работа с аналитикой")
+    Rel_Down(prod_showcase, mesh_api_prod, "Получение аналитики (RBAC, аудит)")
+}
+
+@enduml

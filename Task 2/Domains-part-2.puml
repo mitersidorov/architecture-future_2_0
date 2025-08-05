@@ -1,0 +1,70 @@
+@startuml
+!define C4P https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master
+!includeurl C4P/C4_Container.puml
+
+'  Финтех-домен 
+System_Boundary(fin, "Финтех-домен") {
+    Person(bank_staff, "Сотрудник банка", "Работает с банковскими ИС")
+    Person(bank_client, "Клиент банка", "Пользуется банковскими услугами")
+    Person(bank_analyst, "Пользователь банковской витрины", "Аналитик, BI-пользователь")
+
+    Container(bank_is, "Банковские ИС", "Core System", "Финансовые продукты, транзакции")
+    Container(other_is_fin, "ИС других доменов", "Core Systems", "Данные от мед, фарма, производств. доменов")
+    Container(bus_fin, "Интеграционная шина", "Message Bus/API", "Передача данных, аудит (шифрование, токенизация, обезличивание)")
+    Container(etl_fin, "ETL/ELT пайплайны", "ETL/ELT", "Очистка, загрузка")
+    Container(dwh_fin, "Data Warehouse", "DWH", "Агрегированные данные")
+    Container(mesh_api_fin, "Data Mesh API", "API", "Контрактный доступ к данным")
+    Container(bank_showcase, "Банковская витрина", "Web UI", "Банковская аналитика")
+
+    Rel_Down(bank_staff, bank_is, "Работа с финансовыми данными")
+    Rel_Down(bank_client, bank_is, "Работа с продуктами банка")
+    Rel_Down(other_is_fin, bus_fin, "Передача данных от других доменов (обезличивание, токенизация)")
+    Rel_Down(bank_is, bus_fin, "Передача банковских данных (шифрование, токенизация)")
+    Rel_Down(bus_fin, etl_fin, "Транспорт, аудит (обфускация, контроль доступа)")
+    Rel_Down(etl_fin, dwh_fin, "Очистка и загрузка (обезличивание, шифрование)")
+    Rel_Down(dwh_fin, mesh_api_fin, "API-доступ (RBAC, аудит)")
+    Rel_Down(bank_analyst, bank_showcase, "Работа с аналитикой")
+    Rel_Down(bank_showcase, mesh_api_fin, "Получение аналитики (RBAC, аудит)")
+}
+
+'  ИИ-домен 
+System_Boundary(ai, "ИИ-домен") {
+    Person(ai_eng, "Дата-сайентист", "Работает с ML/AI-витриной")
+    Container(other_is_ai, "ИС других доменов", "Core Systems", "Данные от мед, финтех, фарма, производств. доменов")
+    Container(bus_ai, "Интеграционная шина", "Message Bus/API", "Передача данных для ML/AI, аудит (шифрование, обезличивание)")
+    Container(etl_ai, "ETL/ELT пайплайны", "ETL/ELT", "Очистка, загрузка")
+    Container(dwh_ai, "Data Warehouse", "DWH", "Датасеты для ML/AI")
+    Container(mesh_api_ai, "Data Mesh API", "API", "Контрактный доступ к данным")
+    Container(ai_showcase, "ML/AI-витрина", "Web UI", "ML/AI-аналитика, модели, датасеты")
+
+    Rel_Down(other_is_ai, bus_ai, "Передача междоменных данных (обезличивание, токенизация)")
+    Rel_Down(bus_ai, etl_ai, "Транспорт, аудит (обфускация, контроль доступа)")
+    Rel_Down(etl_ai, dwh_ai, "Очистка, загрузка (обезличивание, шифрование)")
+    Rel_Down(dwh_ai, mesh_api_ai, "API-доступ к датасетам (RBAC, аудит)")
+    Rel_Down(ai_eng, ai_showcase, "Работа с ML/AI")
+    Rel_Down(ai_showcase, mesh_api_ai, "Получение датасетов и моделей (RBAC, аудит)")
+}
+
+'  Корпоративный домен 
+System_Boundary(corp, "Корпоративный домен") {
+    Person(bi_user, "Бизнес-пользователь", "Работает с BI-платформой")
+    Person(sec_officer, "Специалист по ИБ", "Работает с витриной ИБ")
+    Container(other_is_corp, "ИС других доменов", "Core Systems", "Данные от всех доменов компании")
+    Container(bus_corp, "Интеграционная шина", "Message Bus/API", "Передача корпоративных данных, аудит (обезличивание, токенизация)")
+    Container(etl_corp, "ETL/ELT пайплайны", "ETL/ELT", "Очистка, загрузка")
+    Container(dwh_corp, "Data Warehouse", "DWH", "Корпоративные агрегированные данные")
+    Container(mesh_api_corp, "Data Mesh API", "API", "Контрактный доступ к данным")
+    Container(bi_platform, "BI-платформа", "Web UI", "Корпоративная аналитика, отчёты")
+    Container(sec_showcase, "Витрина ИБ", "Web UI", "Аналитика по безопасности")
+
+    Rel_Down(other_is_corp, bus_corp, "Передача данных (обезличивание, токенизация)")
+    Rel_Down(bus_corp, etl_corp, "Транспорт, аудит (обфускация, контроль доступа)")
+    Rel_Down(etl_corp, dwh_corp, "Очистка и загрузка (обезличивание, шифрование)")
+    Rel_Down(dwh_corp, mesh_api_corp, "API-доступ (RBAC, аудит)")
+    Rel_Down(bi_user, bi_platform, "Работа с корпоративной аналитикой")
+    Rel_Down(sec_officer, sec_showcase, "Работа с ИБ-аналитикой")
+    Rel_Down(bi_platform, mesh_api_corp, "Получение данных для аналитики (RBAC, аудит)")
+    Rel_Down(sec_showcase, mesh_api_corp, "Получение данных ИБ (RBAC, аудит)")
+}
+
+@enduml
