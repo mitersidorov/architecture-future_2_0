@@ -1,0 +1,81 @@
+@startgantt
+printscale weekly
+Project starts 2025-07-01
+
+' Архитектура и подготовка 
+[Анализ бизнес-требований и существующего ландшафта] as [S1] starts at 2025-07-01
+[S1] ends at 2025-07-15
+
+[Разработка архитектурного решения (Data Mesh & Data Lakehouse)] as [S2] starts at [S1]'s end
+[S2] ends at 2025-07-29
+
+[Формирование границ доменов, согласование с бизнесом] as [S3] starts at [S2]'s end
+[S3] ends at 2025-08-12
+
+[Технический радар, согласование технологического стека] as [S4] starts at [S2]'s start
+[S4] ends at 2025-08-05
+
+[Планирование PoC и пилотных доменов] as [S5] starts at [S3]'s end
+[S5] ends at 2025-08-19
+
+[PoC Data Mesh & Lakehouse (демонстрация концепта)] as [M1] starts at [S5]'s end
+[M1] ends at 2025-08-26
+
+[Промежуточное архитектурное ревью] happens at [M1]'s end
+
+' Базовая инфраструктура и безопасность 
+[Развёртывание Kafka и интеграционной шины] as [S6] starts at [S4]'s end
+[S6] ends at 2025-08-26
+
+[Внедрение Keycloak (IAM) и политик безопасности] as [S7] starts at [S6]'s start
+[S7] ends at 2025-08-29
+
+[Установка Airflow, настройка ETL/ELT пайплайнов] as [S8] starts at [S6]'s end
+[S8] ends at 2025-09-09
+
+[Внедрение S3 (Data Lake)] as [S9] starts at [S6]'s end
+[S9] ends at 2025-09-09
+
+[Внедрение Postgres/Greenplum (DWH, OLAP)] as [S10] starts at [S8]'s end
+[S10] ends at 2025-09-23
+
+[Внедрение Apache Atlas (Data Catalog)] as [S11] starts at [S10]'s end
+[S11] ends at 2025-09-30
+
+[Внедрение шифрования Postgres TDE, S3 SSE] as [S12] starts at [S10]'s start
+[S12] ends at [S11]'s end
+
+' Витрины, API, BI и ML 
+[Реализация Data Mesh API и NGINX Gateway] as [S13] starts at [S11]'s end
+[S13] ends at 2025-10-14
+
+[Развёртывание BI-витрины (Power BI, Greenplum)] as [S14] starts at [S13]'s end
+[S14] ends at 2025-10-28
+
+[Развёртывание ML-витрины (JupyterHub)] as [S15] starts at [S13]'s end
+[S15] ends at 2025-10-28
+
+[Запуск витрин для доменов (Web UI, React)] as [S16] starts at [S14]'s end
+[S16] ends at 2025-11-11
+
+' Перевод данных, миграция и интеграция доменов 
+[Пилот: миграция данных и интеграция домена] as [S17] starts at [S16]'s start
+[S17] ends at 2025-11-25
+
+[Пилотный запуск системы] happens at [S17]'s end
+
+[Миграция данных из легаси-систем] as [S18] starts at [S17]'s end
+[S18] ends at 2025-12-09
+
+' Тестирование, сопровождение и вводв эксплуатацию 
+[Нагрузочное и интеграционное тестирование] as [S19] starts at [S18]'s start
+[S19] ends at 2025-12-23
+
+[Документация, обучение пользователей и сопровождение] as [S20] starts at [S19]'s end
+[S20] ends at 2026-01-06
+
+[Ввод системы в промышленную эксплуатацию] as [S21] starts at [S20]'s end
+[S21] ends at 2026-01-13
+
+[Проект завершён] happens at [S21]'s end
+@endgantt
